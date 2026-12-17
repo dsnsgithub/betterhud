@@ -47,13 +47,23 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
 
+      # Retry on failure: cold-cache runs download all of Loom's dependencies
+      # from Maven Central in parallel across matrix jobs, which intermittently
+      # returns 429 Too Many Requests for shared runner IPs.
       - name: build :${{ matrix.mc }}:build
         run: |
           installations="$JAVA_HOME"
           if [ -n "${JAVA_HOME_21_X64:-}" ]; then
             installations="${installations},${JAVA_HOME_21_X64}"
           fi
-          ./gradlew :${{ matrix.mc }}:build -Porg.gradle.java.installations.paths="$installations"
+          for attempt in 1 2 3; do
+            if ./gradlew :${{ matrix.mc }}:build -Porg.gradle.java.installations.paths="$installations"; then
+              exit 0
+            fi
+            echo "Build attempt ${attempt} failed; retrying in $((attempt * 30))s..."
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: upload jar
         uses: actions/upload-artifact@v7
