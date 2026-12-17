@@ -15,10 +15,23 @@ repositories {
 ext.modmenuDependency = { String version ->
 	def primary = "com.terraformersmc:modmenu:${version}"
 	try {
-		def probe = configurations.detachedConfiguration(dependencies.create(primary))
-		probe.transitive = false
-		probe.resolve()
-		return primary
+		// Probe with a plain HTTP HEAD instead of resolving a detached
+		// configuration: resolving during configuration queries every project
+		// repository (including Loom's local remapped-mods repo), and Loom then
+		// fails on ARM hosts when it tries to mutate that repository's content
+		// filter after evaluation ("Cannot mutate content repository
+		// descriptor ... after repository has been used").
+		def url = new URL("https://maven.terraformersmc.com/releases/com/terraformersmc/modmenu/${version}/modmenu-${version}.jar")
+		def conn = (HttpURLConnection) url.openConnection()
+		conn.setRequestMethod("HEAD")
+		conn.setConnectTimeout(10000)
+		conn.setReadTimeout(10000)
+		if (conn.getResponseCode() == 200) {
+			return primary
+		}
+		logger.warn("Could not resolve ${primary} from the TerraformersMC maven " +
+			"(HTTP ${conn.getResponseCode()}); falling back to maven.modrinth:modmenu:${version}")
+		return "maven.modrinth:modmenu:${version}"
 	} catch (Exception e) {
 		logger.warn("Could not resolve ${primary} from the TerraformersMC maven " +
 			"(${e.message}); falling back to maven.modrinth:modmenu:${version}")

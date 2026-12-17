@@ -21,7 +21,7 @@ plugins {
 	id 'dev.kikugie.stonecutter' version '0.9.3'
 }
 
-def variants = ["1.21", "1.21.6", "26.1", "26.2"]
+def variants = ["1.21", "1.21.6", "26.1", "26.2", "26.4"]
 
 stonecutter {
 	create(rootProject) {

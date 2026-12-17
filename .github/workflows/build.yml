@@ -16,6 +16,8 @@ jobs:
             java: "25"
           - mc: "26.2"
             java: "25"
+          - mc: "26.4"
+            java: "25"
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
