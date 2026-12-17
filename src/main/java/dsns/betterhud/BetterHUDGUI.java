@@ -9,7 +9,9 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 //? if <1.21.6 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;*/
 //?}
-import net.minecraft.client.DeltaTracker;
+//? if <26.4 {
+/*import net.minecraft.client.DeltaTracker;
+*///?}
 import net.minecraft.client.Minecraft;
 //? if >=26 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -84,12 +86,16 @@ public class BetterHUDGUI implements ClientTickEvents.StartTick {
     }
 
     public void onHudRender(
-        //? if >=26 {
-        GuiGraphicsExtractor drawContext,
-        //?} else {
+        //? if >=26.4 {
+        GuiGraphicsExtractor drawContext
+        //?} else if >=26 {
+        /*GuiGraphicsExtractor drawContext,
+        *///?} else {
         /*GuiGraphics drawContext,*/
         //?}
-        DeltaTracker tickCounter
+        //? if <26.4 {
+        /*DeltaTracker tickCounter
+        *///?}
     ) {
         if (client.getDebugOverlay().showDebugScreen()) return;
         //? if >=26.2 {

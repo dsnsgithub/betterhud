@@ -27,10 +27,18 @@ base {
 
 repositories {
 	maven { url 'https://maven.shedaniel.me/' }
-	maven { url 'https://maven.terraformersmc.com/releases/' }
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter {
+			includeGroup 'maven.modrinth'
+		}
+	}
 }
-
-apply from: "${rootDir}/gradle/modrinth-fallback.gradle"
 
 if (!isLegacy) {
 	configurations.configureEach {
@@ -48,14 +56,14 @@ dependencies {
 
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-		modImplementation modmenuDependency(project.modmenu_version)
+		modImplementation "maven.modrinth:modmenu:${project.modmenu_version}"
 		modImplementation("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
 			exclude(group: 'net.fabricmc.fabric-api')
 		}
 	} else {
 		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 		implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-		implementation modmenuDependency(project.modmenu_version)
+		implementation "maven.modrinth:modmenu:${project.modmenu_version}"
 		implementation("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
 			exclude(group: 'net.fabricmc.fabric-api')
 		}
@@ -63,18 +71,12 @@ dependencies {
 }
 
 processResources {
-	def dependsExtra = ''',
-		"fabric-api": "*",
-		"modmenu": "*",
-		"cloth-config2": "*"'''
-
 	def expansion = [
 		version       : project.version,
 		minecraftReq  : project.mc_dep,
 		loaderReq     : project.loader_dep,
 		javaReq       : ">=${javaVersionInt}",
-		javaCompat    : mixinJavaCompat,
-		dependsExtra  : dependsExtra
+		javaCompat    : mixinJavaCompat
 	]
 	inputs.properties expansion
 

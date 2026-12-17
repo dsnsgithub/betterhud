@@ -23,6 +23,9 @@
 	"depends": {
 		"fabricloader": "${loaderReq}",
 		"minecraft": "${minecraftReq}",
-		"java": "${javaReq}"${dependsExtra}
+		"java": "${javaReq}",
+		"fabric-api": "*",
+		"modmenu": "*",
+		"cloth-config2": "*"
 	}
 }
